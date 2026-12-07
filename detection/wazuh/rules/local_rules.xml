@@ -1,0 +1,91 @@
+<!--
+  Mahir Mini-SOC - Wazuh yerel kurallari v1.1 (hedef makine adiyla)
+  Kaynak: SOC kopru (soar-bridge) uzerinden gelen normalize Suricata alarmlari
+  Kural ID araligi: 100200-100299
+-->
+<group name="local,soar,suricata,ids,">
+
+  <!-- Temel kural: kopruden gelen her Suricata alarmi -->
+  <rule id="100200" level="3">
+    <decoded_as>soar-bridge</decoded_as>
+    <field name="kaynak">^suricata$</field>
+    <description>Suricata: $(signature)</description>
+  </rule>
+
+  <!-- ===== Kendi kural setimiz (SID 9000xxx) - MITRE etiketli ===== -->
+  <rule id="100210" level="8">
+    <if_sid>100200</if_sid>
+    <field name="signature_id" type="pcre2">^90000(02|1\d)$</field>
+    <description>Kesif: $(signature) - $(srcip) -> $(hedef)</description>
+    <mitre><id>T1046</id></mitre>
+    <group>recon,</group>
+  </rule>
+
+  <rule id="100211" level="10">
+    <if_sid>100200</if_sid>
+    <field name="signature_id" type="pcre2">^90000(01|3\d)$</field>
+    <description>Brute force: $(signature) - $(srcip) -> $(hedef)</description>
+    <mitre><id>T1110</id></mitre>
+    <group>authentication_failures,brute_force,</group>
+  </rule>
+
+  <rule id="100212" level="12">
+    <if_sid>100200</if_sid>
+    <field name="signature_id" type="pcre2">^90000[5]\d$</field>
+    <description>Exploit denemesi: $(signature) - $(srcip) -> $(hedef)</description>
+    <mitre><id>T1190</id></mitre>
+    <group>exploit_attempt,</group>
+  </rule>
+
+  <rule id="100213" level="12">
+    <if_sid>100200</if_sid>
+    <field name="signature_id" type="pcre2">^90000(8\d|9[01])$</field>
+    <description>Web saldirisi: $(signature) - $(srcip) -> $(hedef)</description>
+    <mitre><id>T1190</id></mitre>
+    <group>web,attack,</group>
+  </rule>
+
+  <rule id="100214" level="14">
+    <if_sid>100200</if_sid>
+    <field name="signature_id" type="pcre2">^900011[0-5]$</field>
+    <description>ELE GECIRME SONRASI: $(signature) - saldirgan $(srcip), hedef $(hedef) ($(dstip))</description>
+    <mitre><id>T1059</id><id>T1003</id></mitre>
+    <group>post_exploitation,</group>
+  </rule>
+
+  <rule id="100215" level="12">
+    <if_sid>100200</if_sid>
+    <field name="signature_id" type="pcre2">^90001(3[0-2])$</field>
+    <description>Komuta-kontrol supheli: $(signature) - $(srcip) -> $(hedef)</description>
+    <mitre><id>T1071</id></mitre>
+    <group>c2,</group>
+  </rule>
+
+  <rule id="100216" level="8">
+    <if_sid>100200</if_sid>
+    <field name="signature_id" type="pcre2">^90001(5[01])$</field>
+    <description>Hizmet engelleme: $(signature) - $(srcip) -> $(hedef)</description>
+    <mitre><id>T1498</id></mitre>
+    <group>dos,</group>
+  </rule>
+
+  <!-- ===== Diger (ET) kurallar: Suricata onem derecesine gore ===== -->
+  <rule id="100220" level="10">
+    <if_sid>100200</if_sid>
+    <field name="severity">^1$</field>
+    <description>Suricata (kritik): $(signature) - $(srcip) -> $(hedef)</description>
+  </rule>
+
+  <rule id="100221" level="7">
+    <if_sid>100200</if_sid>
+    <field name="severity">^2$</field>
+    <description>Suricata (yuksek): $(signature) - $(srcip) -> $(hedef)</description>
+  </rule>
+
+  <rule id="100222" level="4">
+    <if_sid>100200</if_sid>
+    <field name="severity">^3$</field>
+    <description>Suricata (dusuk): $(signature) - $(srcip) -> $(hedef)</description>
+  </rule>
+
+</group>

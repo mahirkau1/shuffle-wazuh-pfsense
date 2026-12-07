@@ -1,0 +1,9 @@
+<!-- SOAR mudahale denetim izi. Kural ID: 100400-100499 -->
+<group name="local,soar_response,">
+  <rule id="100400" level="12">
+    <decoded_as>soar-aksiyon</decoded_as>
+    <field name="kaynak">^soar$</field>
+    <description>SOAR mudahale: $(aksiyon) -> $(makine) ($(ip)) - $(neden)</description>
+    <options>no_full_log</options>
+  </rule>
+</group>

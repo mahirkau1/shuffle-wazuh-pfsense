@@ -1,0 +1,21 @@
+## =====================================================================
+##  Mahir Mini-SOC - Kalicilik (Persistence) auditd kurallari
+##  /etc/audit/rules.d/soc.rules dosyasina EKLE (mevcut privesc satirlarini silme)
+##  Yukle: sudo augenrules --load
+## =====================================================================
+
+## --- Yeni hesap olusturma (T1136.001) ---
+-w /usr/sbin/useradd  -p x -k hesap_olusturma
+-w /usr/sbin/usermod  -p x -k hesap_olusturma
+-w /usr/sbin/groupadd -p x -k hesap_olusturma
+## NOT: /etc/passwd ve /etc/group zaten baska anahtarla izleniyorsa bu iki satiri ekleme
+-w /etc/passwd -p wa -k hesap_olusturma
+-w /etc/group  -p wa -k hesap_olusturma
+
+## --- SUID bit atama (T1548.001) : chmod ile setuid (04000) ---
+-a always,exit -F arch=b64 -S chmod,fchmod,fchmodat -F a1&04000 -F key=suid_olusturma
+-a always,exit -F arch=b32 -S chmod,fchmod,fchmodat -F a1&04000 -F key=suid_olusturma
+
+## --- Kernel modulu (T1547.006) ---
+-a always,exit -F arch=b64 -S init_module,finit_module,delete_module -F key=kernel_modul
+-w /usr/bin/kmod -p x -k kernel_modul

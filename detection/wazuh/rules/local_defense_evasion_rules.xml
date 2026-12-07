@@ -1,0 +1,40 @@
+<!-- =====================================================================
+     Mahir Mini-SOC - Savunma Atlatma (Defense Evasion) tespit kurallari
+     Kural ID: 100340-100349  |  MITRE ATT&CK taktik: Defense Evasion (TA0005)
+     Motor: auditd (if_group audit + audit.key). Saldirgan iz siler.
+     ===================================================================== -->
+<group name="local,defense_evasion,audit,">
+
+  <rule id="100340" level="13">
+    <if_group>audit</if_group>
+    <field name="audit.key">log_mudahale</field>
+    <description>Savunma Atlatma: /var/log altinda silme/truncate (iz temizleme) - $(audit.file.name)</description>
+    <mitre><id>T1070.002</id></mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="100341" level="12">
+    <if_group>audit</if_group>
+    <field name="audit.key">gecmis_silme</field>
+    <description>Savunma Atlatma: komut gecmisi (.bash_history) degisti/silindi - $(audit.file.name)</description>
+    <mitre><id>T1070.003</id></mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="100342" level="13">
+    <if_group>audit</if_group>
+    <field name="audit.key">audit_mudahale</field>
+    <description>Savunma Atlatma: auditd araci/konfigine mudahale (indicator blocking) - $(audit.exe)</description>
+    <mitre><id>T1562.006</id></mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="100343" level="12">
+    <if_group>audit</if_group>
+    <field name="audit.key">guvenli_silme</field>
+    <description>Savunma Atlatma: shred ile guvenli dosya silme (kurtarilamaz) - $(audit.exe)</description>
+    <mitre><id>T1070.004</id></mitre>
+    <options>no_full_log</options>
+  </rule>
+
+</group>

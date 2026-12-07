@@ -1,0 +1,8 @@
+<!--
+  Mahir Mini-SOC - Wazuh yerel cozuculeri
+  soar-bridge: SOC kopruden gelen syslog satirlari, mesaj govdesi JSON
+-->
+<decoder name="soar-bridge">
+  <program_name>^soar-bridge$</program_name>
+  <plugin_decoder>JSON_Decoder</plugin_decoder>
+</decoder>

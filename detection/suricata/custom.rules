@@ -1,0 +1,80 @@
+# =====================================================================
+#  Mahir Mini-SOC - Suricata kural seti v1.2
+#  SID araligi: 9000001-9000199   |  priority 1 = kritik, 2 = yuksek, 3 = dusuk
+#  Her kural MITRE ATT&CK teknigine baglidir (metadata: mitre ...)
+# =====================================================================
+
+# ---------- KESIF (Reconnaissance / Discovery) ------------------------
+alert tcp any any -> $HOME_NET any (msg:"LAB Port scan detected"; flow:to_server; flags:S,12; threshold:type both, track by_src, count 20, seconds 10; classtype:attempted-recon; priority:2; metadata:mitre T1046; sid:9000002; rev:2;)
+alert tcp any any -> $HOME_NET any (msg:"LAB NULL scan"; flags:0; threshold:type limit, track by_src, count 1, seconds 60; classtype:attempted-recon; priority:2; metadata:mitre T1046; sid:9000010; rev:1;)
+alert tcp any any -> $HOME_NET any (msg:"LAB FIN scan"; flags:F,12; flow:stateless; threshold:type both, track by_src, count 10, seconds 10; classtype:attempted-recon; priority:2; metadata:mitre T1046; sid:9000011; rev:1;)
+alert tcp any any -> $HOME_NET any (msg:"LAB XMAS scan"; flags:FPU,12; threshold:type limit, track by_src, count 1, seconds 60; classtype:attempted-recon; priority:2; metadata:mitre T1046; sid:9000012; rev:1;)
+alert udp any any -> $HOME_NET any (msg:"LAB UDP port scan"; threshold:type both, track by_src, count 30, seconds 10; classtype:attempted-recon; priority:2; metadata:mitre T1046; sid:9000013; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LAB Nmap NSE web taramasi"; flow:to_server,established; http.user_agent; content:"Nmap Scripting Engine"; nocase; classtype:attempted-recon; priority:2; metadata:mitre T1595; sid:9000014; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LAB Nikto zafiyet taramasi"; flow:to_server,established; http.user_agent; content:"Nikto"; nocase; classtype:web-application-attack; priority:2; metadata:mitre T1595.002; sid:9000015; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LAB sqlmap araci"; flow:to_server,established; http.user_agent; content:"sqlmap"; nocase; classtype:web-application-attack; priority:1; metadata:mitre T1190; sid:9000016; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LAB Dizin tarama araci (gobuster/dirb/ffuf)"; flow:to_server,established; http.user_agent; pcre:"/(gobuster|dirbuster|DirB|ffuf|feroxbuster|wfuzz)/i"; classtype:attempted-recon; priority:2; metadata:mitre T1595.003; sid:9000017; rev:1;)
+alert http $HOME_NET any -> any any (msg:"LAB Web dizin tarama (cok sayida 404)"; flow:to_client,established; http.stat_code; content:"404"; threshold:type both, track by_dst, count 30, seconds 10; classtype:attempted-recon; priority:2; metadata:mitre T1595.003; sid:9000018; rev:1;)
+
+# ---------- KIMLIK BILGISI SALDIRILARI (Brute force) -------------------
+alert tcp any any -> $HOME_NET 2222 (msg:"LAB SSH brute force on 2222"; flow:to_server; flags:S,12; threshold:type both, track by_src, count 5, seconds 60; classtype:attempted-admin; priority:1; metadata:mitre T1110; sid:9000001; rev:2;)
+alert tcp any any -> $HOME_NET 22 (msg:"LAB SSH brute force on 22"; flow:to_server; flags:S,12; threshold:type both, track by_src, count 6, seconds 60; classtype:attempted-admin; priority:1; metadata:mitre T1110; sid:9000030; rev:1;)
+alert tcp any any -> $HOME_NET 21 (msg:"LAB FTP brute force"; flow:to_server,established; content:"PASS "; depth:5; nocase; threshold:type both, track by_src, count 6, seconds 60; classtype:attempted-admin; priority:1; metadata:mitre T1110.001; sid:9000031; rev:1;)
+alert tcp any any -> $HOME_NET 23 (msg:"LAB Telnet brute force"; flow:to_server; flags:S,12; threshold:type both, track by_src, count 6, seconds 60; classtype:attempted-admin; priority:1; metadata:mitre T1110; sid:9000032; rev:1;)
+alert tcp any any -> $HOME_NET 3306 (msg:"LAB MySQL brute force"; flow:to_server; flags:S,12; threshold:type both, track by_src, count 8, seconds 60; classtype:attempted-admin; priority:1; metadata:mitre T1110; sid:9000033; rev:1;)
+alert tcp any any -> $HOME_NET 5432 (msg:"LAB PostgreSQL brute force"; flow:to_server; flags:S,12; threshold:type both, track by_src, count 8, seconds 60; classtype:attempted-admin; priority:1; metadata:mitre T1110; sid:9000034; rev:1;)
+alert tcp any any -> $HOME_NET 5900 (msg:"LAB VNC brute force"; flow:to_server; flags:S,12; threshold:type both, track by_src, count 6, seconds 60; classtype:attempted-admin; priority:1; metadata:mitre T1110; sid:9000035; rev:1;)
+alert tcp any any -> $HOME_NET [139,445] (msg:"LAB SMB brute force"; flow:to_server; flags:S,12; threshold:type both, track by_src, count 15, seconds 60; classtype:attempted-admin; priority:1; metadata:mitre T1110; sid:9000036; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LAB Web login brute force"; flow:to_server,established; http.method; content:"POST"; http.uri; pcre:"/(login|signin|auth|admin)/i"; threshold:type both, track by_src, count 15, seconds 60; classtype:attempted-admin; priority:1; metadata:mitre T1110.001; sid:9000037; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LAB Tomcat manager erisim denemesi"; flow:to_server,established; http.uri; content:"/manager/html"; nocase; http.header; content:"Authorization|3a 20|Basic"; nocase; classtype:attempted-admin; priority:1; metadata:mitre T1078; sid:9000038; rev:1;)
+
+# ---------- EXPLOIT (Initial Access - T1190) ---------------------------
+alert tcp any any -> $HOME_NET 21 (msg:"LAB EXPLOIT vsftpd 2.3.4 backdoor tetikleme (:) kullanici adi)"; flow:to_server,established; content:"USER "; depth:5; nocase; content:"|3a 29|"; distance:0; within:64; classtype:attempted-admin; priority:1; metadata:mitre T1190; sid:9000050; rev:1;)
+alert tcp any any -> $HOME_NET 6200 (msg:"LAB EXPLOIT vsftpd backdoor shell portuna baglanti (6200)"; flow:to_server; flags:S,12; classtype:successful-admin; priority:1; metadata:mitre T1190; sid:9000051; rev:1;)
+alert tcp any any -> $HOME_NET 6667 (msg:"LAB EXPLOIT UnrealIRCd backdoor (AB komutu)"; flow:to_server,established; content:"AB|3b|"; depth:3; classtype:attempted-admin; priority:1; metadata:mitre T1190; sid:9000052; rev:1;)
+alert tcp any any -> $HOME_NET [139,445] (msg:"LAB EXPLOIT Samba usermap_script komut enjeksiyonu"; flow:to_server,established; content:"/=|60|"; classtype:attempted-admin; priority:1; metadata:mitre T1190; sid:9000053; rev:1;)
+alert tcp any any -> $HOME_NET 3632 (msg:"LAB EXPLOIT distcc uzaktan komut calistirma"; flow:to_server,established; content:"DIST00000001"; depth:12; classtype:attempted-admin; priority:1; metadata:mitre T1190; sid:9000054; rev:1;)
+alert tcp any any -> $HOME_NET 1524 (msg:"LAB EXPLOIT ingreslock bind shell baglantisi"; flow:to_server; flags:S,12; classtype:successful-admin; priority:1; metadata:mitre T1190; sid:9000055; rev:1;)
+alert tcp any any -> $HOME_NET 1099 (msg:"LAB EXPLOIT Java RMI istismar denemesi"; flow:to_server,established; content:"JRMI"; depth:4; classtype:attempted-admin; priority:1; metadata:mitre T1190; sid:9000056; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LAB EXPLOIT PHP-CGI arguman enjeksiyonu (CVE-2012-1823)"; flow:to_server,established; http.uri.raw; content:"?-d"; nocase; classtype:web-application-attack; priority:1; metadata:mitre T1190; sid:9000057; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LAB EXPLOIT Shellshock (CVE-2014-6271)"; flow:to_server,established; http.header; content:"() {"; classtype:attempted-admin; priority:1; metadata:mitre T1190; sid:9000058; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LAB EXPLOIT Log4Shell JNDI enjeksiyonu"; flow:to_server,established; content:"${jndi:"; nocase; classtype:attempted-admin; priority:1; metadata:mitre T1190; sid:9000059; rev:1;)
+
+# ---------- WEB UYGULAMA SALDIRILARI -----------------------------------
+alert http any any -> $HOME_NET any (msg:"LAB WEB SQL injection (UNION SELECT)"; flow:to_server,established; http.uri; content:"union"; nocase; content:"select"; nocase; distance:0; classtype:web-application-attack; priority:1; metadata:mitre T1190; sid:9000080; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LAB WEB SQL injection (boolean / yorum)"; flow:to_server,established; http.uri; pcre:"/(\x27|%27)\s*(or|and)\s*(\x27|%27)?\d+(\x27|%27)?\s*=\s*(\x27|%27)?\d+|(\x27|%27)\s*(--|#)/i"; classtype:web-application-attack; priority:1; metadata:mitre T1190; sid:9000081; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LAB WEB SQL injection (time-based / information_schema)"; flow:to_server,established; http.uri; pcre:"/(sleep\s*\(|benchmark\s*\(|waitfor\s+delay|information_schema)/i"; classtype:web-application-attack; priority:1; metadata:mitre T1190; sid:9000082; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LAB WEB XSS denemesi"; flow:to_server,established; http.uri; pcre:"/(<script|javascript:|onerror\s*=|onload\s*=|<svg|<img[^>]+src)/i"; classtype:web-application-attack; priority:2; metadata:mitre T1189; sid:9000083; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LAB WEB Path traversal / LFI"; flow:to_server,established; http.uri.raw; pcre:"/(\.\.\/|\.\.%2f|%2e%2e%2f){2,}/i"; classtype:web-application-attack; priority:1; metadata:mitre T1083; sid:9000084; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LAB WEB Hassas dosya okuma (/etc/passwd, /etc/shadow)"; flow:to_server,established; http.uri; pcre:"/\/etc\/(passwd|shadow|hosts)/i"; classtype:web-application-attack; priority:1; metadata:mitre T1005; sid:9000085; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LAB WEB PHP wrapper istismari (php://)"; flow:to_server,established; http.uri; content:"php|3a 2f 2f|"; nocase; classtype:web-application-attack; priority:1; metadata:mitre T1190; sid:9000086; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LAB WEB Uzaktan dosya dahil etme (RFI)"; flow:to_server,established; http.uri; pcre:"/=(https?|ftp)(:|%3a)\/\//i"; classtype:web-application-attack; priority:1; metadata:mitre T1190; sid:9000087; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LAB WEB Komut enjeksiyonu"; flow:to_server,established; http.uri; pcre:"/(\x3b|\x7c|\x60|\$\()\s*(id|whoami|uname|cat|ls|wget|curl|nc|bash|sh|ping)\b/i"; classtype:web-application-attack; priority:1; metadata:mitre T1059; sid:9000088; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LAB WEB Komut enjeksiyonu (POST govdesi)"; flow:to_server,established; http.method; content:"POST"; http.request_body; pcre:"/(\x3b|\x7c|\x60|%3b|%7c)\s*(id|whoami|uname|cat|wget|curl|nc|bash)\b/i"; classtype:web-application-attack; priority:1; metadata:mitre T1059; sid:9000089; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LAB WEB PHP web shell yukleme"; flow:to_server,established; http.method; content:"POST"; http.request_body; content:"filename=|22|"; nocase; pcre:"/filename=\x22[^\x22]+\.(php\d?|phtml|phar)\x22/i"; classtype:web-application-attack; priority:1; metadata:mitre T1505.003; sid:9000090; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LAB WEB Web shell komut kullanimi (cmd=)"; flow:to_server,established; http.uri; pcre:"/[?&](cmd|exec|command|c)=/i"; classtype:web-application-attack; priority:1; metadata:mitre T1505.003; sid:9000091; rev:1;)
+
+# ---------- ELE GECIRME SONRASI (Attack response / Post-exploitation) --
+alert tcp-pkt $HOME_NET any -> any any (msg:"LAB POST root shell ciktisi (uid=0) agdan gecti"; flow:established; content:"uid=0(root)"; classtype:successful-admin; priority:1; metadata:mitre T1059; sid:9000110; rev:2;)
+alert tcp-pkt $HOME_NET any -> any any (msg:"LAB POST /etc/passwd icerigi disari sizdi"; flow:established; content:"root|3a|x|3a|0|3a|0|3a|"; classtype:successful-recon-largescale; priority:1; metadata:mitre T1005; sid:9000111; rev:2;)
+alert tcp-pkt $HOME_NET any -> any any (msg:"LAB POST /etc/shadow parola hashleri disari sizdi"; flow:established; pcre:"/root:\$(1|5|6|y)\$/"; classtype:successful-admin; priority:1; metadata:mitre T1003.008; sid:9000112; rev:2;)
+alert tcp-pkt any any -> $HOME_NET any (msg:"LAB POST Reverse shell komutu (bash -i / nc -e)"; flow:established; pcre:"/(bash\s+-i\s+>&\s*\/dev\/tcp|nc(\.traditional)?\s+-e\s+\/bin\/(ba)?sh|\/bin\/sh\s+-i)/i"; classtype:attempted-admin; priority:1; metadata:mitre T1059.004; sid:9000113; rev:2;)
+alert tcp $HOME_NET any -> any [4444,4445,1234,1337,9001,31337] (msg:"LAB C2 Sunucudan disariya supheli porta baglanti (reverse shell)"; flow:to_server; flags:S,12; classtype:trojan-activity; priority:1; metadata:mitre T1571; sid:9000114; rev:1;)
+alert http $HOME_NET any -> any any (msg:"LAB POST Sunucu disaridan arac indiriyor (wget/curl)"; flow:to_server,established; http.user_agent; pcre:"/^(Wget|curl)\//i"; classtype:trojan-activity; priority:2; metadata:mitre T1105; sid:9000115; rev:1;)
+
+# ---------- KOMUTA-KONTROL / VERI SIZDIRMA (C2 / Exfiltration) ----------
+# -- DNS tunnelleme: 3 sinyal (uzunluk, hacim, entropi) --
+alert dns $HOME_NET any -> any any (msg:"LAB C2 DNS tunelleme supheli (cok uzun alt alan adi)"; dns.query; pcre:"/^[a-z0-9\-]{60,}\./i"; threshold:type limit, track by_src, count 1, seconds 300; classtype:trojan-activity; priority:3; metadata:mitre T1071.004; sid:9000130; rev:2;)
+alert dns $HOME_NET any -> any any (msg:"LAB C2 DNS tunelleme - asiri sorgu hacmi (beaconing/exfil)"; threshold:type both, track by_src, count 50, seconds 10; classtype:trojan-activity; priority:1; metadata:mitre T1071.004; sid:9000133; rev:2;)
+alert dns $HOME_NET any -> any any (msg:"LAB C2 DNS tunelleme - asiri uzun sorgu adi (veri kodlamasi)"; dns.query; pcre:"/^.{80,}/"; threshold:type limit, track by_src, count 1, seconds 30; classtype:trojan-activity; priority:1; metadata:mitre T1048.003; sid:9000134; rev:2;)
+alert dns $HOME_NET any -> any any (msg:"LAB C2 DNS tunelleme - hex/base32 kodlanmis alt alan"; dns.query; pcre:"/[a-f0-9]{32,}|[a-z2-7]{40,}/i"; threshold:type limit, track by_src, count 1, seconds 60; classtype:trojan-activity; priority:1; metadata:mitre T1071.004; sid:9000135; rev:2;)
+# -- ICMP / IRC tunnel --
+alert icmp any any -> any any (msg:"LAB C2 ICMP tunelleme supheli (buyuk ping)"; itype:8; dsize:>800; threshold:type limit, track by_src, count 1, seconds 60; classtype:trojan-activity; priority:2; metadata:mitre T1095; sid:9000131; rev:1;)
+alert tcp $HOME_NET any -> any 6667 (msg:"LAB C2 Sunucudan disariya IRC baglantisi"; flow:to_server; flags:S,12; classtype:trojan-activity; priority:2; metadata:mitre T1071; sid:9000132; rev:1;)
+# -- C2 beaconing / reverse shell --
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"LAB C2 bilinen saldiri araci User-Agent"; flow:to_server,established; http.user_agent; pcre:"/(meterpreter|cobaltstrike|empire|covenant|sliver|havoc|mythic)/i"; classtype:trojan-activity; priority:1; metadata:mitre T1071.001; sid:9000141; rev:1;)
+alert tcp $HOME_NET any -> $EXTERNAL_NET any (msg:"LAB C2 Beaconing - ayni dis hedefe tekrarli baglanti (phone-home)"; flow:to_server; flags:S,12; threshold:type both, track by_dst, count 15, seconds 120; classtype:trojan-activity; priority:2; metadata:mitre T1071; sid:9000142; rev:1;)
+
+# ---------- HIZMET ENGELLEME (DoS) -------------------------------------
+alert tcp any any -> $HOME_NET any (msg:"LAB DoS SYN flood"; flags:S,12; threshold:type both, track by_src, count 500, seconds 5; classtype:attempted-dos; priority:2; metadata:mitre T1498; sid:9000150; rev:1;)
+alert icmp any any -> $HOME_NET any (msg:"LAB DoS ICMP flood"; itype:8; threshold:type both, track by_src, count 200, seconds 5; classtype:attempted-dos; priority:2; metadata:mitre T1498; sid:9000151; rev:1;)

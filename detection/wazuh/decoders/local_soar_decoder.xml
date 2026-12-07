@@ -1,0 +1,5 @@
+<!-- SOAR'in Shuffle uzerinden gonderdigi mudahale kayitlari -->
+<decoder name="soar-aksiyon">
+  <program_name>^soar-aksiyon$</program_name>
+  <plugin_decoder>JSON_Decoder</plugin_decoder>
+</decoder>

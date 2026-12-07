@@ -1,0 +1,20 @@
+## =====================================================================
+##  Mahir Mini-SOC - Savunma Atlatma (Defense Evasion) auditd kurallari
+##  /etc/audit/rules.d/soc.rules dosyasina EKLE (mevcut satirlari silme)
+##  Yukle: sudo augenrules --load
+## =====================================================================
+
+## --- Log temizleme (T1070.002): /var/log altinda silme/truncate/rename ---
+## NOT: normal log YAZMA tetiklemez, sadece yikici islemler (yuksek sinyal)
+-a always,exit -F arch=b64 -S unlink,unlinkat,rename,renameat,truncate -F dir=/var/log -k log_mudahale
+
+## --- Komut gecmisi temizleme (T1070.003) ---
+-w /root/.bash_history -p wa -k gecmis_silme
+-w /home/destek/.bash_history -p wa -k gecmis_silme
+
+## --- auditd araci/konfigine mudahale (T1562.006) ---
+-w /usr/sbin/auditctl -p x -k audit_mudahale
+-w /etc/audit/ -p wa -k audit_mudahale
+
+## --- shred ile guvenli silme (T1070.004) ---
+-w /usr/bin/shred -p x -k guvenli_silme

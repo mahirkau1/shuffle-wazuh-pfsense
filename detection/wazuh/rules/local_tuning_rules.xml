@@ -1,0 +1,22 @@
+<!-- =====================================================================
+     Mahir Mini-SOC - Gurultu susturma (false positive tuning)
+     Mesru sistem/paket yoneticisi aktivitesini level 0'a dusurur (yok sayar).
+     DERS: Kural yazmak kolay; asil is gercek saldiriyi gurultuden ayirmak.
+     ===================================================================== -->
+<group name="local,tuning,">
+
+  <!-- Log rotasyonu / apt / sikistirilmis log / journal = iz temizleme DEGIL -->
+  <rule id="100390" level="0">
+    <if_sid>100340</if_sid>
+    <field name="audit.file.name" type="pcre2">^/var/log/apt/|^/var/log/journal/|\.(xz|gz|bz2|zst)$|\.\d+$|\.dpkg-(new|tmp|dist|old)$</field>
+    <description>Gurultu: normal log rotasyonu / paket islemi (iz temizleme degil)</description>
+  </rule>
+
+  <!-- Paket yoneticisi / editor gecici dosyalari = kalicilik DEGIL -->
+  <rule id="100391" level="0">
+    <if_sid>100320,100321,100322,100323,100324,100325,100326,100327,100328,100329</if_sid>
+    <field name="file" type="pcre2">\.dpkg-(new|tmp|dist|old)$|\.(swp|swx|tmp)$|~$</field>
+    <description>Gurultu: paket yoneticisi/editor gecici dosyasi (kalicilik degil)</description>
+  </rule>
+
+</group>

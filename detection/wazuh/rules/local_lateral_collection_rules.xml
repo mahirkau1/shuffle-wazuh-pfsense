@@ -1,0 +1,23 @@
+<!-- =====================================================================
+     Mahir Mini-SOC - Lateral Movement + Collection tespit kurallari
+     Kural ID: 100352-100353  |  MITRE: TA0008 Lateral Movement, TA0009 Collection
+     ===================================================================== -->
+<group name="local,lateral_collection,audit,">
+
+  <rule id="100352" level="12">
+    <if_group>audit</if_group>
+    <field name="audit.key">lateral_ssh</field>
+    <description>Lateral Movement: sunucudan ic aga SSH (pivot denemesi) - $(audit.exe)</description>
+    <mitre><id>T1021.004</id></mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="100353" level="10">
+    <if_group>audit</if_group>
+    <field name="audit.key">collection</field>
+    <description>Collection: hassas veri arsivleme (tar/zip) - $(audit.exe)</description>
+    <mitre><id>T1560.001</id></mitre>
+    <options>no_full_log</options>
+  </rule>
+
+</group>

@@ -1,0 +1,17 @@
+<!-- =====================================================================
+     Mahir Mini-SOC - Impact / Ransomware tespit kurallari
+     Kural ID: 100370-100379  |  MITRE ATT&CK taktik: Impact (TA0040)
+     Motor: Wazuh FIM frequency - kisa surede cok dosya degisimi = ransomware
+     ===================================================================== -->
+<group name="local,impact,syscheck,">
+
+  <!-- 60 sn icinde ayni ajanda 10+ dosya degisimi/eklenmesi = olasi ransomware -->
+  <rule id="100370" level="14" frequency="10" timeframe="60">
+    <if_matched_group>syscheck</if_matched_group>
+    <same_agent />
+    <description>IMPACT: Kisa surede cok sayida dosya degisikligi - OLASI RANSOMWARE</description>
+    <mitre><id>T1486</id></mitre>
+    <group>impact,ransomware,</group>
+  </rule>
+
+</group>

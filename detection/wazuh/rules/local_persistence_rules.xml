@@ -1,0 +1,120 @@
+<!-- =====================================================================
+     Mahir Mini-SOC - Kalicilik (Persistence) tespit kurallari
+     Kural ID: 100320-100339  |  MITRE ATT&CK taktik: Persistence (TA0003)
+     Motor 1: FIM (if_sid 550=degisti, 553=silindi, 554=eklendi)
+     Motor 2: auditd (if_group audit + audit.key)
+     ===================================================================== -->
+
+<!-- ---------- FIM TABANLI KALICILIK ---------- -->
+<group name="local,persistence,syscheck,">
+
+  <rule id="100320" level="12">
+    <if_sid>550,553,554</if_sid>
+    <field name="file" type="pcre2">authorized_keys$</field>
+    <description>Kalicilik: SSH authorized_keys degisti - $(file)</description>
+    <mitre><id>T1098.004</id></mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="100321" level="12">
+    <if_sid>550,553,554</if_sid>
+    <field name="file" type="pcre2">^/etc/cron|^/var/spool/cron</field>
+    <description>Kalicilik: Cron gorevi degisti - $(file)</description>
+    <mitre><id>T1053.003</id></mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="100322" level="12">
+    <if_sid>550,553,554</if_sid>
+    <field name="file" type="pcre2">\.service$</field>
+    <description>Kalicilik: systemd servisi olusturuldu/degisti - $(file)</description>
+    <mitre><id>T1543.002</id></mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="100323" level="12">
+    <if_sid>550,553,554</if_sid>
+    <field name="file" type="pcre2">\.timer$</field>
+    <description>Kalicilik: systemd timer olusturuldu/degisti - $(file)</description>
+    <mitre><id>T1053.006</id></mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="100324" level="10">
+    <if_sid>550,553,554</if_sid>
+    <field name="file" type="pcre2">^/etc/profile\.d|\.bashrc$|\.bash_profile$|^/etc/profile$</field>
+    <description>Kalicilik: Shell baslatma dosyasi degisti - $(file)</description>
+    <mitre><id>T1546.004</id></mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="100325" level="12">
+    <if_sid>550,553,554</if_sid>
+    <field name="file" type="pcre2">^/etc/sudoers</field>
+    <description>Kalicilik/Yetki: sudoers degisti - $(file)</description>
+    <mitre><id>T1548.003</id></mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="100326" level="12">
+    <if_sid>550,553,554</if_sid>
+    <field name="file" type="pcre2">^/etc/pam\.d|/security/</field>
+    <description>Kalicilik: PAM kimlik dogrulama degisti - $(file)</description>
+    <mitre><id>T1556.003</id></mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="100327" level="12">
+    <if_sid>550,553,554</if_sid>
+    <field name="file" type="pcre2">^/etc/rc\.local|^/etc/init\.d</field>
+    <description>Kalicilik: Acilis betigi (rc.local/init.d) degisti - $(file)</description>
+    <mitre><id>T1037.004</id></mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="100328" level="13">
+    <if_sid>550,553,554</if_sid>
+    <field name="file" type="pcre2">^/etc/ld\.so\.preload</field>
+    <description>Kalicilik: ld.so.preload degisti (dinamik linker hijack) - $(file)</description>
+    <mitre><id>T1574.006</id></mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="100329" level="10">
+    <if_sid>550,553,554</if_sid>
+    <field name="file" type="pcre2">^/etc/update-motd\.d</field>
+    <description>Kalicilik: MOTD betigi degisti - $(file)</description>
+    <mitre><id>T1546.003</id></mitre>
+    <options>no_full_log</options>
+  </rule>
+
+</group>
+
+<!-- ---------- auditd TABANLI KALICILIK ---------- -->
+<group name="local,persistence,audit,">
+
+  <rule id="100330" level="12">
+    <if_group>audit</if_group>
+    <field name="audit.key">hesap_olusturma</field>
+    <description>Kalicilik: Yeni hesap olusturma/degistirme - $(audit.exe)</description>
+    <mitre><id>T1136.001</id></mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="100331" level="12">
+    <if_group>audit</if_group>
+    <field name="audit.key">suid_olusturma</field>
+    <description>Kalicilik/Yetki: SUID bit atandi - $(audit.file.name)</description>
+    <mitre><id>T1548.001</id></mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="100332" level="13">
+    <if_group>audit</if_group>
+    <field name="audit.key">kernel_modul</field>
+    <description>Kalicilik: Kernel modulu yuklendi/cikarildi - $(audit.exe)</description>
+    <mitre><id>T1547.006</id></mitre>
+    <options>no_full_log</options>
+  </rule>
+
+</group>
