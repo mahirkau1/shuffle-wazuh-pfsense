@@ -263,10 +263,3 @@ yorumundaki bir `$` işaretinin SOAR workflow'unu 30 dakika asması)
 [`docs/cikarilan-dersler.md`](docs/cikarilan-dersler.md) dosyasında.
 
 ---
-
-## Yazar
-
-**Mahir Kay** (mahirkau1) — Güvenlik Mühendisliğine geçen SOC Analisti (IDS/IPS, SIEM, SOAR).
-İstanbul, Türkiye · [github.com/mahirkau1](https://github.com/mahirkau1)
-
-*Baştan sona tek başıma kurdum ve debug ettim — portfolyo projesi.*
